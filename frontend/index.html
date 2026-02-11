@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VideoMaster - AI Video Generation & Storyboarding</title>
+    <meta name="description"
+        content="Professional AI video generation with local GPU support and fal.ai cloud integration">
+    <link rel="stylesheet" href="/css/styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <div id="app">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <h1 class="logo">
+                    <span class="logo-icon">🎬</span>
+                    <span class="logo-text">VideoMaster</span>
+                </h1>
+            </div>
+
+            <nav class="nav-menu">
+                <a href="#" class="nav-item active" data-view="generate">
+                    <span class="nav-icon">⚡</span>
+                    <span class="nav-label">Generate</span>
+                </a>
+                <a href="#" class="nav-item" data-view="storyboard">
+                    <span class="nav-icon">📋</span>
+                    <span class="nav-label">Storyboard</span>
+                </a>
+                <a href="#" class="nav-item" data-view="storyteller">
+                    <span class="nav-icon">✨</span>
+                    <span class="nav-label">AI Storyteller</span>
+                </a>
+                <a href="#" class="nav-item" data-view="gallery">
+                    <span class="nav-icon">🎞️</span>
+                    <span class="nav-label">Gallery</span>
+                </a>
+                <a href="#" class="nav-item" data-view="settings">
+                    <span class="nav-icon">⚙️</span>
+                    <span class="nav-label">Settings</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="gpu-status" id="gpu-status">
+                    <span class="status-dot"></span>
+                    <span class="status-text">Checking GPU...</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Generate View -->
+            <section class="view active" id="view-generate">
+                <header class="view-header">
+                    <h2>Video Generation</h2>
+                    <p class="subtitle">Generate videos using local GPU or cloud AI models</p>
+                </header>
+
+                <div class="generate-layout">
+                    <!-- Left: Settings Panel -->
+                    <div class="generate-settings">
+                        <div class="card">
+                            <h3>Generator</h3>
+                            <div class="generator-tabs">
+                                <button class="tab-btn active" data-type="local">Local GPU</button>
+                                <button class="tab-btn" data-type="cloud">fal.ai Cloud</button>
+                            </div>
+                            <select id="generator-select" class="select">
+                                <option value="">Loading generators...</option>
+                            </select>
+                            <div class="generator-info" id="generator-info"></div>
+                        </div>
+
+                        <div class="card">
+                            <h3>Prompt</h3>
+                            <textarea id="prompt-input" class="textarea" rows="4"
+                                placeholder="Describe the video you want to generate..."></textarea>
+                            <button class="btn btn-secondary btn-small" id="enhance-prompt-btn">
+                                ✨ Enhance with AI
+                            </button>
+                        </div>
+
+                        <div class="card" id="image-upload-section" style="display: none;">
+                            <h3>Source Image (Image-to-Video)</h3>
+                            <div class="image-dropzone" id="image-dropzone">
+                                <input type="file" id="image-input" accept="image/*" style="display: none;">
+                                <div class="dropzone-content" id="dropzone-content">
+                                    <span class="dropzone-icon">🖼️</span>
+                                    <p class="dropzone-text">Drag & drop an image here or click to browse</p>
+                                    <p class="dropzone-hint">Supports JPG, PNG, WebP</p>
+                                </div>
+                                <div class="image-preview" id="image-preview" style="display: none;">
+                                    <img id="preview-img" src="" alt="Preview">
+                                    <button class="btn-remove-image" id="remove-image-btn">✕ Remove</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <h3>Negative Prompt</h3>
+                            <textarea id="negative-prompt" class="textarea" rows="2"
+                                placeholder="Things to avoid in the generation...">blurry, low quality, distorted, deformed, ugly, watermark, text</textarea>
+                        </div>
+
+                        <div class="card">
+                            <h3>Settings</h3>
+                            <div class="setting-row">
+                                <label>Duration</label>
+                                <div class="range-with-value">
+                                    <input type="range" id="duration" min="2" max="10" step="0.5" value="5">
+                                    <span class="range-value" id="duration-value">5s</span>
+                                </div>
+                            </div>
+
+                            <div class="setting-row">
+                                <label>FPS (Frames/Sec)</label>
+                                <div class="range-with-value">
+                                    <input type="range" id="fps" min="8" max="60" value="30" step="1">
+                                    <span class="range-value" id="fps-value">30</span>
+                                </div>
+                            </div>
+
+                            <div class="setting-row" style="margin-bottom: 0;">
+                                <label style="color: var(--text-muted); font-size: 0.85rem;">Total Frames</label>
+                                <span class="range-value" id="total-frames"
+                                    style="font-size: 0.85rem; color: var(--text-muted);">150</span>
+                            </div>
+                            <div class="setting-row">
+                                <label>Resolution</label>
+                                <select id="resolution" class="select">
+                                    <option value="512x512">512 × 512 (1:1)</option>
+                                    <option value="768x512" selected>768 × 512 (3:2)</option>
+                                    <option value="832x480">832 × 480 (16:9)</option>
+                                    <option value="480x832">480 × 832 (9:16)</option>
+                                    <option value="1280x720">1280 × 720 (HD)</option>
+                                </select>
+                            </div>
+                            <div class="setting-row">
+                                <label>Steps <span class="range-value" id="steps-value">25</span></label>
+                                <input type="range" id="steps" min="10" max="100" step="5" value="25">
+                            </div>
+                            <div class="setting-row">
+                                <label>Guidance <span class="range-value" id="guidance-value">7.5</span></label>
+                                <input type="range" id="guidance" min="1" max="20" step="0.5" value="7.5">
+                            </div>
+                            <div class="setting-row">
+                                <label>Seed</label>
+                                <input type="number" id="seed" class="input" value="-1" placeholder="-1 for random">
+                            </div>
+                        </div>
+
+                        <button class="btn btn-primary btn-large" id="generate-btn">
+                            🎬 Generate Video
+                        </button>
+                    </div>
+
+                    <!-- Right: Preview Panel -->
+                    <div class="generate-preview">
+                        <div class="preview-area" id="preview-area">
+                            <div class="preview-placeholder">
+                                <div class="placeholder-icon">🎥</div>
+                                <p>Generated video will appear here</p>
+                            </div>
+                        </div>
+
+                        <div class="generation-status" id="generation-status" style="display: none;">
+                            <div class="status-progress">
+                                <div class="progress-bar">
+                                    <div class="progress-fill" id="progress-fill"></div>
+                                </div>
+                                <span class="status-message" id="status-message">Generating...</span>
+                            </div>
+                        </div>
+
+                        <div class="recent-generations" id="recent-generations">
+                            <h4>Recent Generations</h4>
+                            <div class="recent-grid" id="recent-grid"></div>
+                        </div>
+
+                        <!-- Queue Panel -->
+                        <div class="queue-panel" id="queue-panel" style="display: none;">
+                            <h4>Generation Queue</h4>
+                            <div class="queue-list" id="queue-list">
+                                <div class="queue-empty">No active jobs</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Storyboard View -->
+            <section class="view" id="view-storyboard">
+                <header class="view-header">
+                    <h2>Storyboard</h2>
+                    <div class="header-actions">
+                        <select id="story-select" class="select">
+                            <option value="">Select a story...</option>
+                        </select>
+                        <button class="btn btn-primary" id="new-story-btn">+ New Story</button>
+                    </div>
+                </header>
+
+                <div class="storyboard-layout" id="storyboard-content">
+                    <div class="empty-state">
+                        <div class="empty-icon">📋</div>
+                        <h3>No Story Selected</h3>
+                        <p>Select a story or create a new one to start storyboarding</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- AI Storyteller View -->
+            <section class="view" id="view-storyteller">
+                <header class="view-header">
+                    <h2>AI Storyteller</h2>
+                    <p class="subtitle">Let AI help you develop your story</p>
+                </header>
+
+                <div class="storyteller-layout">
+                    <div class="card">
+                        <h3>Story Concept</h3>
+                        <textarea id="story-concept" class="textarea" rows="3"
+                            placeholder="Describe your story concept..."></textarea>
+                        <div class="inline-fields">
+                            <input type="text" id="story-genre" class="input" placeholder="Genre (e.g., sci-fi, drama)">
+                            <input type="text" id="story-tone" class="input" placeholder="Tone (e.g., dark, hopeful)">
+                        </div>
+                        <button class="btn btn-primary" id="expand-story-btn">✨ Expand Story</button>
+                    </div>
+
+                    <div class="card" id="expanded-story" style="display: none;">
+                        <h3>Generated Story</h3>
+                        <div id="story-output"></div>
+                        <button class="btn btn-secondary" id="create-from-expansion">Create Storyboard from
+                            This</button>
+                    </div>
+
+                    <div class="card">
+                        <h3>Ollama Model</h3>
+                        <select id="ollama-model" class="select">
+                            <option value="">Loading models...</option>
+                        </select>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Gallery View -->
+            <section class="view" id="view-gallery">
+                <header class="view-header">
+                    <h2>Gallery</h2>
+                    <div class="header-actions">
+                        <input type="text" id="gallery-search" class="input" placeholder="Search prompts...">
+                        <select id="gallery-filter" class="select">
+                            <option value="">All Generators</option>
+                        </select>
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="favorites-only"> Favorites only
+                        </label>
+                    </div>
+                </header>
+
+                <div class="gallery-stats" id="gallery-stats"></div>
+
+                <div class="gallery-grid" id="gallery-grid">
+                    <!-- Gallery items populated by JS -->
+                </div>
+            </section>
+
+            <!-- Settings View -->
+            <section class="view" id="view-settings">
+                <header class="view-header">
+                    <h2>Settings</h2>
+                </header>
+
+                <div class="settings-layout">
+                    <div class="card">
+                        <h3>fal.ai API Key</h3>
+                        <p class="card-description">Enter your fal.ai API key for cloud video generation</p>
+                        <div class="inline-fields">
+                            <input type="password" id="fal-api-key" class="input" placeholder="fal-xxxxxxxxxxxx">
+                            <button class="btn btn-primary" id="save-fal-key">Save Key</button>
+                        </div>
+                        <div class="key-status" id="fal-key-status"></div>
+                    </div>
+
+                    <div class="card">
+                        <h3>Ollama Configuration</h3>
+                        <div class="setting-row">
+                            <label>Ollama Host</label>
+                            <input type="text" id="ollama-host" class="input" value="http://localhost:11434">
+                        </div>
+                        <div class="setting-row">
+                            <label>Default Model</label>
+                            <select id="ollama-default-model" class="select">
+                                <option value="">Loading models...</option>
+                            </select>
+                        </div>
+                        <button class="btn btn-secondary" id="save-ollama-settings">Save Ollama Settings</button>
+                    </div>
+
+                    <div class="card">
+                        <h3>System Status</h3>
+                        <div id="system-status">
+                            <div class="status-item">
+                                <span class="status-label">GPU:</span>
+                                <span class="status-value" id="gpu-name">Checking...</span>
+                            </div>
+                            <div class="status-item">
+                                <span class="status-label">VRAM:</span>
+                                <span class="status-value" id="gpu-vram">Checking...</span>
+                            </div>
+                            <div class="status-item">
+                                <span class="status-label">CUDA:</span>
+                                <span class="status-value" id="cuda-status">Checking...</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Modals -->
+    <div class="modal" id="new-story-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Create New Story</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Title</label>
+                    <input type="text" id="new-story-title" class="input" placeholder="Story title...">
+                </div>
+                <div class="form-group">
+                    <label>Synopsis</label>
+                    <textarea id="new-story-synopsis" class="textarea" rows="3"
+                        placeholder="Brief story overview..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Genre</label>
+                    <input type="text" id="new-story-genre" class="input" placeholder="e.g., sci-fi, drama, comedy">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary modal-cancel">Cancel</button>
+                <button class="btn btn-primary" id="create-story-confirm">Create Story</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="artifact-modal">
+        <div class="modal-content modal-large">
+            <div class="modal-header">
+                <h3>Artifact Details</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body" id="artifact-modal-content">
+                <!-- Populated by JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <script src="/js/api.js"></script>
+    <script src="/js/queue.js"></script>
+    <script src="/js/app.js"></script>
+    <script src="/js/generators.js"></script>
+    <script src="/js/storyboard.js"></script>
+    <script src="/js/storyteller.js"></script>
+    <script src="/js/gallery.js"></script>
+    <script src="/js/settings.js"></script>
+</body>
+
+</html>
